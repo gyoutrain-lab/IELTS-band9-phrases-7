@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vocabulary Mastery Drill</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; line-height: 1.6; }
+        .app-container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .drill-card { margin-bottom: 25px; padding: 20px; border-radius: 8px; border: 1px solid #ddd; background: #fafafa; min-height: 200px; }
+        .term { font-size: 1.2em; color: #2c3e50; font-weight: bold; border-bottom: 2px solid #3498db; display: inline-block; margin-bottom: 15px; }
+        .basic { color: #c0392b; font-weight: bold; background: #fff0f0; padding: 4px; border-radius: 4px; }
+        .pro { color: #27ae60; font-weight: bold; background: #f0fff4; padding: 4px; border-radius: 4px; display: none; }
+        .voice-btn { cursor: pointer; background: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 0.8em; margin-left: 10px; }
+        .nav-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        button { padding: 10px 20px; cursor: pointer; background: #2c3e50; color: white; border: none; border-radius: 5px; }
+        #show-btn { background: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2>Vocabulary Mastery Drill</h2>
+    <p>Practice the transition to professional IELTS band 9 standards.</p>
+    
+    <div id="drill-area"></div>
+    
+    <div class="nav-controls">
+        <button onclick="prev()">Previous</button>
+        <button id="show-btn" onclick="reveal()">Show Professional Answer</button>
+        <button onclick="next()">Next</button>
+    </div>
+    <p id="counter" style="text-align: center; margin-top: 15px;"></p>
+</div>
+
+<script>
+const drillData = [
+    // 1-20: Jogjakarta Roots & Personal Identity
+    { b: "I am from Jogjakarta.", p: "My origins are rooted in the cultural heartland of Jogjakarta.", w: "Cultural identity statement." },
+    { b: "Jogja is my city.", p: "Jogjakarta serves as the foundational landscape of my personal history.", w: "Geographic attachment." },
+    { b: "I love the culture there.", p: "I maintain a profound appreciation for the philosophical traditions of my hometown.", w: "Cultural depth." },
+    { b: "My family lives in Jogja.", p: "My familial foundation remains anchored in the traditions of Jogjakarta.", w: "Familial heritage." },
+    { b: "I grew up with Javanese values.", p: "My formative years were shaped by the principles of Javanese professional and personal ethics.", w: "Ethical development." },
+    { b: "It’s a beautiful city.", p: "Jogjakarta possesses a unique aesthetic and historical resonance.", w: "Descriptive framing." },
+    { b: "I miss the food.", p: "I retain a deep appreciation for the culinary traditions of my birthplace.", w: "Personal sentiment." },
+    { b: "My family supports my career.", p: "My familial network provides the bedrock for my professional aspirations.", w: "Support systems." },
+    { b: "I want to make them proud.", p: "My professional objectives are aligned with bringing distinction to my family's legacy.", w: "Motivator definition." },
+    { b: "The education system was different.", p: "My early academic exposure in Indonesia provided a robust base for my subsequent global development.", w: "Comparative analysis." },
+    { b: "Jogja taught me to be patient.", p: "The cultural environment of Jogjakarta instilled in me a disciplined sense of patience and resilience.", w: "Value acquisition." },
+    { b: "I want to go back sometimes.", p: "I maintain a persistent desire to remain connected to my origins.", w: "Identity maintenance." },
+    { b: "My parents are my inspiration.", p: "My parents serve as the primary architects of my values and work ethic.", w: "Mentorship impact." },
+    { b: "I had a happy childhood.", p: "My early development was characterized by a supportive and stimulating environment.", w: "Background summary." },
+    { b: "Everything started there.", p: "Jogjakarta represents the genesis of my professional and personal trajectory.", w: "Foundational narrative." },
+    { b: "I keep my traditions.", p: "I integrate my cultural heritage into my modern professional identity.", w: "Cultural integration." },
+    { b: "My family is my home.", p: "My family remains the central pillar of my identity, regardless of geography.", w: "Emotional anchoring." },
+    { b: "Life in Jogja is slow.", p: "Jogjakarta fosters a deliberate, reflective approach to daily life.", w: "Cultural observation." },
+    { b: "I want to bring my family to visit.", p: "I aim to facilitate my family's engagement with my global professional context.", w: "Future planning." },
+    { b: "I will never forget my home.", p: "My connection to Jogjakarta remains an immutable component of my identity.", w: "Identity consistency." },
+
+    // 21-40: The Journey & Transition
+    { b: "I am leaving for Australia.", p: "I am embarking on a significant professional migration to the Australian healthcare sector.", w: "Objective announcement." },
+    { b: "It was a big decision.", p: "The decision to relocate represents a strategic career pivot of considerable magnitude.", w: "Reflective assessment." },
+    { b: "I am nervous but excited.", p: "I am experiencing the intersection of professional anticipation and transformative uncertainty.", w: "Emotional intelligence." },
+    { b: "I had to plan everything.", p: "My migration was preceded by rigorous strategic planning and procedural preparation.", w: "Operational diligence." },
+    { b: "Moving to Australia is hard.", p: "International relocation demands a high degree of adaptability and resilience.", w: "Reality framing." },
+    { b: "I'm saying goodbye to my friends.", p: "I am formalizing the conclusion of my immediate local associations to begin a global transition.", w: "Transition closure." },
+    { b: "I'll miss Jogja.", p: "Leaving my home environment involves a profound sense of nostalgic transition.", w: "Emotional expression." },
+    { b: "Everything is packed.", p: "My migration logistics have been methodically finalized.", w: "Administrative readiness." },
+    { b: "I am ready for the new life.", p: "I am strategically prepared to integrate into a new professional and social landscape.", w: "Readiness mindset." },
+    { b: "The flight is long.", p: "I am navigating the logistical demands of international mobility.", w: "Descriptive framing." },
+    { b: "I'll keep in touch.", p: "I am committed to maintaining my existing networks despite the geographic transition.", w: "Social maintenance." },
+    { b: "I am excited to work there.", p: "I am eager to apply my professional expertise within the Australian clinical framework.", w: "Professional aspiration." },
+    { b: "The paperwork was a lot.", p: "Navigating the migration bureaucracy required significant administrative rigor.", w: "Obstacle framing." },
+    { b: "I did all the tests.", p: "I have successfully met all required professional and immigration competency benchmarks.", w: "Milestone achievement." },
+    { b: "I'm going alone.", p: "I am undertaking this professional transition as an independent agent of change.", w: "Personal autonomy." },
+    { b: "It's a new chapter.", p: "This migration marks the commencement of a sophisticated new phase in my career trajectory.", w: "Career framing." },
+    { b: "I hope I succeed.", p: "I am dedicated to achieving high-impact outcomes in this new environment.", w: "Ambition statement." },
+    { b: "I’ve thought about this for years.", p: "This transition is the culmination of long-term strategic career planning.", w: "Persistence validation." },
+    { b: "I am brave to go.", p: "Undertaking this international transition requires substantial personal and professional courage.", w: "Self-efficacy." },
+    { b: "The future starts now.", p: "This transition initiates a paradigm shift in my global professional standing.", w: "Forward-looking." },
+
+    // 41-60: Teaching & Inventing
+    { b: "I love to teach nurses.", p: "I am passionate about facilitating advanced clinical competence in others.", w: "Educator purpose." },
+    { b: "I invent new ways to train.", p: "I am committed to developing innovative pedagogical frameworks for clinical training.", w: "Educational innovation." },
+    { b: "It’s not just a class.", p: "My training sessions focus on deep cognitive and procedural transformation.", w: "Instructional depth." },
+    { b: "I made a new game for them.", p: "I have designed gamified learning tools to enhance clinical decision-making.", w: "Educational design." },
+    { b: "I want them to be smart.", p: "I aim to foster high-level analytical capabilities in all my students.", w: "Educational outcome." },
+    { b: "Teaching is an art.", p: "Effective education requires a synthesis of technical knowledge and empathetic delivery.", w: "Philosophy of teaching." },
+    { b: "I think differently.", p: "My approach to problem-solving is characterized by creative and systemic perspectives.", w: "Cognitive style." },
+    { b: "I want to invent a tool for health.", p: "I am focused on designing tools that augment clinical efficiency and patient safety.", w: "Invention objective." },
+    { b: "Why just talk when you can do?", p: "I prioritize experiential, action-oriented learning over traditional lecture models.", w: "Pedagogical belief." },
+    { b: "I build the curriculum.", p: "I architect complex curricula that synthesize regulatory standards with practical application.", w: "Curriculum architecture." },
+    { b: "The students love my style.", p: "My instructional methods are highly effective in fostering student engagement and outcome attainment.", w: "Performance feedback." },
+    { b: "I am always curious.", p: "I maintain a rigorous commitment to intellectual exploration and discovery.", w: "Trait identification." },
+    { b: "I want to fix the system.", p: "My efforts are focused on the strategic rectification of clinical training inefficiencies.", w: "Systemic innovation." },
+    { b: "I like building things.", p: "I have a penchant for the development of structural and functional solutions.", w: "Invention mindset." },
+    { b: "I keep inventing new tests.", p: "I am engaged in the continuous iteration of clinical assessment instruments.", w: "Iterative development." },
+    { b: "Training is how we change.", p: "Education is the primary catalyst for professional and organizational evolution.", w: "Educational theory." },
+    { b: "I’m a creator.", p: "I define myself as a developer of systems, methods, and educational tools.", w: "Role self-identification." },
+    { b: "It’s a passion.", p: "My professional endeavors are driven by an intrinsic commitment to excellence.", w: "Motivation." },
+    { b: "I’ll build a better way.", p: "I am dedicated to re-engineering outdated clinical training protocols.", w: "Process improvement." },
+    { b: "I am a bridge.", p: "I operate as a connective entity between international standard and local potential.", w: "Functional metaphor." },
+
+    // 61-80: Consulting
+    { b: "I help people plan their jobs.", p: "I provide professional advisory services for strategic career development.", w: "Consultancy core." },
+    { b: "I give advice to hospitals.", p: "I deliver expert consultancy to healthcare organizations regarding operational optimization.", w: "B2B service." },
+    { b: "They ask me what to do.", p: "My consultancy entails providing actionable intelligence for complex organizational challenges.", w: "Advisory power." },
+    { b: "I look at the whole picture.", p: "My consultation methodology involves holistic analysis of healthcare systems.", w: "Consultative approach." },
+    { b: "I make sure it works.", p: "I implement rigorous quality assurance mechanisms in my consultative engagements.", w: "Result accountability." },
+    { b: "I solve their problems.", p: "I specialize in the systematic resolution of professional and institutional bottlenecks.", w: "Problem-solving focus." },
+    { b: "I am a guide.", p: "I serve as a strategic mentor for professional and organizational transformation.", w: "Role definition." },
+    { b: "I’ve seen everything.", p: "I bring a wealth of diverse clinical and consultative experience to my engagements.", w: "Experience leverage." },
+    { b: "People trust my advice.", p: "My consultative reputation is built upon proven analytical accuracy and reliability.", w: "Reputation management." },
+    { b: "I keep learning to help more.", p: "My advisory framework evolves in alignment with current global best practices.", w: "Continuous development." },
+    { b: "I think about the future.", p: "I anticipate systemic shifts to provide proactive consultative guidance.", w: "Strategic foresight." },
+    { b: "I don't just give answers.", p: "I engage in a collaborative, diagnostic consultative process.", w: "Consulting methodology." },
+    { b: "I’m a partner.", p: "I operate as a collaborative stakeholder in my clients' professional journeys.", w: "Partnership framing." },
+    { b: "My advice is backed by data.", p: "My recommendations are grounded in empirical evidence and market analysis.", w: "Data-driven advice." },
+    { b: "I want them to be free to choose.", p: "I empower my clients to make informed, strategic career decisions.", w: "Client empowerment." },
+    { b: "I love to help professionals.", p: "I derive significant professional satisfaction from facilitating career elevation.", w: "Purpose statement." },
+    { b: "I keep it simple.", p: "I translate complex information into actionable, simplified strategic frameworks.", w: "Communication clarity." },
+    { b: "I’m an expert in this field.", p: "I possess specialized domain knowledge in healthcare labor market dynamics.", w: "Expertise assertion." },
+    { b: "I want to change the game.", p: "I aim to disrupt conventional models of healthcare career development.", w: "Disruptive innovation." },
+    { b: "I’m working with the best.", p: "I actively engage with leading entities within the global healthcare landscape.", w: "Network positioning." },
+
+    // 81-100: Reflections & Integration
+    { b: "It’s a big story.", p: "My trajectory represents a multi-faceted narrative of professional and personal growth.", w: "Life story synthesis." },
+    { b: "I’ve come a long way.", p: "My career has evolved through intentional, multi-stage developmental milestones.", w: "Reflective pride." },
+    { b: "I am who I am today because of all this.", p: "My professional identity is a product of my diverse experiences and persistent effort.", w: "Identity summation." },
+    { b: "I’m still the same person from Jogja.", p: "My cultural roots remain a vital reference point for my evolving global persona.", w: "Identity integration." },
+    { b: "I’m excited for the next part.", p: "I maintain a high degree of anticipation for upcoming professional challenges.", w: "Future-oriented." },
+    { b: "Everything I do connects.", p: "My teaching, inventing, and consulting form a unified strategic ecosystem.", w: "Career synthesis." },
+    { b: "I want to leave a mark.", p: "I am committed to creating a legacy of professional transformation and innovation.", w: "Legacy definition." },
+    { b: "It wasn’t always easy.", p: "The path of innovation and migration is characterized by significant, manageable friction.", w: "Authenticity." },
+    { b: "I learn from my mistakes.", p: "I view challenges as iterative data points for professional refinement.", w: "Resilience framework." },
+    { b: "I’m living my dream.", p: "I am actively realizing my professional and personal existential objectives.", w: "Fulfilment statement." },
+    { b: "This is only the beginning.", p: "This phase serves as a foundation for continued global professional impact.", w: "Visionary framing." },
+    { b: "I am thankful.", p: "I maintain a state of gratitude for the opportunities afforded by my diverse career.", w: "Emotional closure." },
+    { b: "I have so much to offer.", p: "I possess a robust portfolio of transferable skills and innovative methodologies.", w: "Competency assertion." },
+    { b: "I’m ready for Australia.", p: "I am strategically positioned for success within the Australian healthcare ecosystem.", w: "Contextual readiness." },
+    { b: "My family is watching.", p: "My professional journey is a collaborative venture with my family’s aspirations.", w: "Shared success." },
+    { b: "I am curious about the world.", p: "I possess an intrinsic motivation to expand my global professional footprint.", w: "Global mindset." },
+    { b: "I keep pushing.", p: "I maintain a persistent focus on exceeding my own performance benchmarks.", w: "Tenacity." },
+    { b: "I’m building bridges.", p: "I facilitate the synthesis of global opportunities and individual potential.", w: "Role summary." },
+    { b: "I am an inventor of my own life.", p: "I exercise proactive agency in the architecting of my professional narrative.", w: "Agency assertion." },
+    { b: "I will keep going.", p: "My trajectory is characterized by indefinite professional growth and discovery.", w: "Commitment." }
+];
+
+let currentIdx = 0;
+
+function speak(text) { window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
+
+function render() {
+    const item = drillData[currentIdx];
+    document.getElementById('drill-area').innerHTML = `
+        <div class="drill-card">
+            <div class="term">Professional Terminology Recall</div>
+            <p><strong>Basic:</strong> <span class="basic">${item.b}</span> 
+            <button class="voice-btn" onclick="speak('${item.b}')">🔊 Listen</button></p>
+            <p><strong>Professional:</strong> <span id="pro-text" class="pro">${item.p}</span> 
+            <button id="pro-voice" class="voice-btn" style="display:none" onclick="speak('${item.p}')">🔊 Listen</button></p>
+            <p id="strat-text" style="display:none"><em><strong>Strategy:</strong> ${item.w}</em></p>
+        </div>
+    `;
+    document.getElementById('counter').innerText = `Item ${currentIdx + 1} of ${drillData.length}`;
+}
+
+function reveal() {
+    document.getElementById('pro-text').style.display = 'inline-block';
+    document.getElementById('pro-voice').style.display = 'inline-block';
+    document.getElementById('strat-text').style.display = 'block';
+}
+
+function next() { 
+    if(currentIdx < drillData.length - 1) { currentIdx++; render(); } 
+}
+function prev() { 
+    if(currentIdx > 0) { currentIdx--; render(); } 
+}
+
+render();
+</script>
+</body>
+</html>
